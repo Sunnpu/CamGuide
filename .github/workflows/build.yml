@@ -1,4 +1,4 @@
-name: Build APK
+name: Build CamGuide APK
 
 on:
   push:
@@ -22,21 +22,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Giai nen va bien dich APK
-        run: |
-          set -e
-          ZIP_FILE=$(ls -1 *.zip | head -n 1)
-          echo "Dang giai nen tep: $ZIP_FILE"
-          rm -rf project
-          mkdir -p project
-          unzip -q -o "$ZIP_FILE" -d project
-          PROJECT_DIR=$(dirname "$(find project -name "settings.gradle*" | head -n 1)")
-          echo "Thu muc du an: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
-          gradle assembleDebug --no-daemon
+      - name: Bien dich APK
+        run: gradle assembleDebug --no-daemon
 
-      - name: Tai APK len Artifacts
+      - name: Xuat tep APK de tai ve
         uses: actions/upload-artifact@v4
         with:
           name: CamGuide-APK
-          path: project/**/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
