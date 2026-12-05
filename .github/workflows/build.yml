@@ -22,11 +22,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Bien dich APK
+      - name: Giai nen va bien dich APK
         run: |
-          if [ -f "CamGuide/settings.gradle.kts" ]; then
-            cd CamGuide
+          if [ ! -f "settings.gradle.kts" ] && [ ! -f "CamGuide/settings.gradle.kts" ]; then
+            ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              echo "Dang giai nen: $ZIP_FILE"
+              unzip -o "$ZIP_FILE" -d extracted_src
+            fi
           fi
+
+          SETTINGS_FILE=$(find . -name "settings.gradle.kts" | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "Khong tim thay tep settings.gradle.kts trong kho luu tru!"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "Thu muc du an: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           gradle assembleDebug --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/apk-out"
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/apk-out/CamGuide-v1.3.0.apk"
